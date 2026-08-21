@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landslide Risk Assessment Architecture</title>
+    <style>
+        :root {
+            --bg-color: #0a0b10;
+            --card-bg: rgba(22, 27, 38, 0.65);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f0f4f8;
+            --text-muted: #94a3b8;
+            --accent-soil: #10b981;
+            --accent-landslide: #a855f7;
+            --accent-rainfall: #3b82f6;
+            --accent-model: #eab308;
+            --glow-radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2.5rem;
+        }
+
+        header {
+            text-align: center;
+            max-width: 700px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #ffffff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Dial Container Setup */
+        .architecture-dial {
+            position: relative;
+            width: 750px;
+            height: 750px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Outer Ticks Ring */
+        .ticks-ring {
+            position: absolute;
+            width: 650px;
+            height: 650px;
+            border-radius: 50%;
+            border: 1px dashed rgba(255, 255, 255, 0.15);
+            animation: rotateSlow 120s linear infinite;
+        }
+
+        @keyframes rotateSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Center Hub */
+        .center-hub {
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.95) 100%);
+            border: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(255, 255, 255, 0.05);
+            z-index: 10;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .center-hub svg {
+            width: 32px;
+            height: 32px;
+            fill: #f0f4f8;
+            margin-bottom: 6px;
+        }
+
+        .center-hub span {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* Feature Cards Positioning */
+        .card {
+            position: absolute;
+            width: 260px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            z-index: 5;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .card-badge {
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 700;
+        }
+
+        .card-body {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .card-body ul {
+            list-style: none;
+            margin-top: 0.5rem;
+        }
+
+        .card-body ul li {
+            position: relative;
+            padding-left: 12px;
+            margin-bottom: 4px;
+        }
+
+        .card-body ul li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--text-muted);
+        }
+
+        /* Specific Positions */
+        .card-top { top: 20px; left: 50%; transform: translateX(-50%); }
+        .card-right { right: 20px; top: 50%; transform: translateY(-50%); }
+        .card-bottom { bottom: 20px; left: 50%; transform: translateX(-50%); }
+        .card-left { left: 20px; top: 50%; transform: translateY(-50%); }
+
+        /* Specific Accent Styles */
+        .soil { border-top: 3px solid var(--accent-soil); }
+        .soil .card-badge { background: rgba(16, 185, 129, 0.15); color: var(--accent-soil); }
+
+        .landslide { border-top: 3px solid var(--accent-landslide); }
+        .landslide .card-badge { background: rgba(168, 85, 247, 0.15); color: var(--accent-landslide); }
+
+        .rainfall { border-top: 3px solid var(--accent-rainfall); }
+        .rainfall .card-badge { background: rgba(59, 130, 246, 0.15); color: var(--accent-rainfall); }
+
+        .model { border-top: 3px solid var(--accent-model); }
+        .model .card-badge { background: rgba(234, 179, 8, 0.15); color: var(--accent-model); }
+
+        /* Glowing Nodes on Track */
+        .node {
+            position: absolute;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #1e293b;
+            border: 2px solid #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 6;
+        }
+
+        .node-top { top: 165px; left: calc(50% - 18px); border-color: var(--accent-soil); box-shadow: 0 0 var(--glow-radius) var(--accent-soil); }
+        .node-right { right: 165px; top: calc(50% - 18px); border-color: var(--accent-rainfall); box-shadow: 0 0 var(--glow-radius) var(--accent-rainfall); }
+        .node-bottom { bottom: 165px; left: calc(50% - 18px); border-color: var(--accent-model); box-shadow: 0 0 var(--glow-radius) var(--accent-model); }
+        .node-left { left: 165px; top: calc(50% - 18px); border-color: var(--accent-landslide); box-shadow: 0 0 var(--glow-radius) var(--accent-landslide); }
+
+        .node svg {
+            width: 18px;
+            height: 18px;
+            fill: #fff;
+        }
+
+        /* SVG Connecting Lines */
+        .connection-lines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        line {
+            stroke: rgba(255, 255, 255, 0.15);
+            stroke-width: 1.5;
+            stroke-dasharray: 4 4;
+            animation: dash 20s linear infinite;
+        }
+
+        @keyframes dash {
+            to { stroke-dashoffset: -100; }
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Landslide Hazard Assessment Model</h1>
+            <p>Predictive ML Framework for Nuwara Eliya District (Walapane, Ambagamuwa, Kothmale) using Historical & Static-Dynamic Factor Integration</p>
+        </header>
+
+        <div class="architecture-dial">
+            
+            <!-- Connection Lines -->
+            <svg class="connection-lines">
+                <!-- Center to Top (Soil Type) -->
+                <line x1="375" y1="375" x2="375" y2="183" />
+                <!-- Center to Right (Rainfall) -->
+                <line x1="375" y1="375" x2="567" y2="375" />
+                <!-- Center to Bottom (Predictive Engine) -->
+                <line x1="375" y1="375" x2="375" y2="567" />
+                <!-- Center to Left (Historical Landslides) -->
+                <line x1="375" y1="375" x2="183" y2="375" />
+            </svg>
+
+            <!-- Outer Visual Ticks -->
+            <div class="ticks-ring"></div>
+
+            <!-- Central Core Hub -->
+            <div class="center-hub">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+                </svg>
+                <span>XAI ML Core</span>
+            </div>
+
+            <!-- Nodes -->
+            <div class="node node-top">
+                <svg viewBox="0 0 24 24"><path d="M12 2c-5.52 0-10 4.48-10 10s4.48 10 10 10 10-4.48 10-10-4.48-10-10-10zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+            </div>
+            <div class="node node-right">
+                <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            </div>
+            <div class="node node-bottom">
+                <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+            </div>
+            <div class="node node-left">
+                <svg viewBox="0 0 24 24"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3c1.3 1.5 3.3 2.5 5.5 2.5v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L7 9.5V14h2V9.9l.8-.4z"/></svg>
+            </div>
+
+            <!-- Card 1: Soil Type (Top) -->
+            <div class="card card-top soil">
+                <div class="card-header">
+                    <span class="card-title">Soil Composition</span>
+                    <span class="card-badge">Static Factor</span>
+                </div>
+                <div class="card-body">
+                    Analyzes soil absorption, saturation rates, and stability thresholds.
+                    <ul>
+                        <li>Permeability & Shear Strength</li>
+                        <li>Geotechnical Mapping</li>
+                        <li>Localized Clay/Rock Layers</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Card 2: Historical Landslide (Left) -->
+            <div class="card card-left landslide">
+                <div class="card-header">
+                    <span class="card-title">Historical Records</span>
+                    <span class="card-badge">Spatial Pattern</span>
+                </div>
+                <div class="card-body">
+                    Replaces DEM/Slope-only models with real failure locations.
+                    <ul>
+                        <li>Walapane Failure Inventory</li>
+                        <li>Ambagamuwa Past Triggers</li>
+                        <li>Kotmale Spatial Clusters</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Card 3: Rainfall Data (Right) -->
+            <div class="card card-right rainfall">
+                <div class="card-header">
+                    <span class="card-title">Dynamic Rainfall</span>
+                    <span class="card-badge">Trigger Factor</span>
+                </div>
+                <div class="card-body">
+                    Monitors live intensity and cumulative precipitation threshold.
+                    <ul>
+                        <li>NBRO Gauges Integration</li>
+                        <li>Spatial Interpolation</li>
+                        <li>3-Day Antecedent Rainfall</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Card 4: Model & Approach (Bottom) -->
+            <div class="card card-bottom model">
+                <div class="card-header">
+                    <span class="card-title">Predictive Model</span>
+                    <span class="card-badge">XAI Output</span>
+                </div>
+                <div class="card-body">
+                    Correlates inputs to produce real-time failure probabilities[cite: 1].
+                    <ul>
+                        <li>XGBoost / LightGBM Classifier[cite: 1]</li>
+                        <li>SHAP Micro-Level Attribution[cite: 1]</li>
+                        <li>Village Alerts (Sinhala/Tamil)[cite: 1]</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <footer>
+            <p>Target Pilot Zones: Walapane • Ambagamuwa • Kotmale (Nuwara Eliya District)</p>
+        </footer>
+    </div>
+
+</body>
+</html>
